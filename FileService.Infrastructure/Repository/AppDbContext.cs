@@ -7,8 +7,7 @@ namespace FileService.Infrastructure.Repository
 {
     public class AppDbContext : BaseDbContext
     {
-        // 不能直接用DbContextOptions options
-
+      
         public AppDbContext(DbContextOptions options)
             : base(options)
         {

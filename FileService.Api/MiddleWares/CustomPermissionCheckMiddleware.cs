@@ -82,6 +82,18 @@ public class CustomPermissionCheckMiddleware(
                     await next(context);
                     return;
                 }
+                else
+                {
+                    //not contains, no permission
+                    context.Response.ContentType = "application/json";
+                    context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
+
+                    var response = ApiResponse<string>.Fail("no auth to this action");
+
+                    await context.Response.WriteAsJsonAsync(response);
+
+                    return;
+                }
             }
 
             //can not use DI here

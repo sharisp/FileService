@@ -2,21 +2,13 @@
 using FileService.Domain.Entity;
 using FileService.Domain.Enums;
 using FileService.Domain.Interface;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FileService.Domain.Service
 {
-    public class FileUploadService
+    public class FileUploadService(IFileUploadRepository fileUploadRepository, [FromKeyedServices(StorageType.AwsS3)] IFileStorageClient awsStorageClient, [FromKeyedServices(StorageType.Azure)] IFileStorageClient azureStorageClient)
     {
-        private readonly IFileUploadRepository fileUploadRepository;
-        private readonly IFileStorageClient awsStorageClient;
-        private readonly IFileStorageClient azureStorageClient;
-        public FileUploadService(IFileUploadRepository fileUploadRepository, IEnumerable<IFileStorageClient> fileStorageClients)
-        {
-            this.fileUploadRepository = fileUploadRepository;
-
-            this.awsStorageClient = fileStorageClients.First(c => c.StorageType == StorageType.AwsS3);
-            this.azureStorageClient = fileStorageClients.First(c => c.StorageType == StorageType.Azure);
-        }
+      
         /// <summary>
         /// UploadFileAsync
         /// </summary>
@@ -48,7 +40,7 @@ namespace FileService.Domain.Service
 
 
             // Check if the file already exists
-            var (exists, existFileUpload) = await this.fileUploadRepository.CheckFileExistsAsync(fileSha256Hash, fStream.Length);
+            var (exists, existFileUpload) = await fileUploadRepository.CheckFileExistsAsync(fileSha256Hash, fStream.Length);
             if (exists)
             {
                 return (true,existFileUpload); // File already exists, no need to upload
@@ -66,9 +58,9 @@ namespace FileService.Domain.Service
          
             using var  ms2 = new MemoryStream(ms1.ToArray());
 
-            var awsUrlTask=  this.awsStorageClient.SaveFileAsync(filePath, ms1, cancellationToken);
+            var awsUrlTask=  awsStorageClient.SaveFileAsync(filePath, ms1, cancellationToken);
 
-            var azureUrlTask =  this.azureStorageClient.SaveFileAsync(filePath, ms2, cancellationToken);
+            var azureUrlTask =  azureStorageClient.SaveFileAsync(filePath, ms2, cancellationToken);
 
            var uris=await Task.WhenAll(awsUrlTask, azureUrlTask);
           

@@ -3,6 +3,7 @@ using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Domain.SharedKernel.Interfaces;
 using FileService.Domain;
+using FileService.Domain.Enums;
 using FileService.Domain.Interface;
 using FileService.Infrastructure.Options;
 using FileService.Infrastructure.Repository;
@@ -56,17 +57,23 @@ namespace FileService.Infrastructure
                 containerClient.CreateIfNotExists(PublicAccessType.None);
                 return containerClient;
             });
-            services.AddScoped<IFileStorageClient, AzureBlobStorageClient>();
+         //   services.AddScoped<IFileStorageClient, AzureBlobStorageClient>();
 
             services.AddScoped<AzureBlobStorageClient>();
             //services.AddScoped<IStorageClient, UpYunStorageClient>();
-            services.AddScoped<IFileStorageClient, AwsS3StorageClient>();
+           // services.AddScoped<IFileStorageClient, AwsS3StorageClient>();
+            services.AddKeyedScoped<IFileStorageClient, AwsS3StorageClient>(StorageType.AwsS3);
+
+            services.AddKeyedScoped<IFileStorageClient, AzureBlobStorageClient>(StorageType.Azure);
             services.AddScoped<IFileUploadRepository, FileUploadRepository>();
            
             services.AddScoped<ICurrentUser, CurrentUser>();
       
             services.AddScoped<IUnitOfWork,UnitOfWork>();
-            services.AddHttpClient<ApiClientHelper>();
+            services.AddHttpClient<ApiClientHelper>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(configuration.GetValue<int>("OuterApiUrl:TimeOut",30));
+            });
             return services;
         }
     }
