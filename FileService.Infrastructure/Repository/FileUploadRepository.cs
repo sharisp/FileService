@@ -20,7 +20,7 @@ namespace FileService.Infrastructure.Repository
 
         public async Task<(bool, FileUpload?)> CheckFileExistsAsync(string fileSHA256Hash, long fileSize)
         {
-            var res = await this.dbContext.FileUploads.Where(x => x.FileSha256Hash == fileSHA256Hash && x.FileSizeInBytes == fileSize)
+            var res = await this.dbContext.FileUploads.Where(x => x.FileSha256Hash == fileSHA256Hash && x.FileSizeInBytes == fileSize).AsNoTracking()
                    .FirstOrDefaultAsync();
             if (res != null)
             {

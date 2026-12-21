@@ -3,19 +3,19 @@ using Domain.SharedKernel.Interfaces;
 
 namespace FileService.Domain.Entity
 {
-    public class FileUpload:BaseAuditableEntity, IAggregateRoot
+    public class FileUpload : BaseAuditableEntity, IAggregateRoot
     {
         private FileUpload()
         {
         }
 
         public string FileName { get; private set; }
-        public Uri? AwsUri {  get; private set; }
-        public Uri? AzureUrl {  get; private set; }
+        public Uri? AwsUri { get; private set; }
+        public Uri? AzureUrl { get; private set; }
         public long FileSizeInBytes { get; private set; }
         public string FileSha256Hash { get; set; }
 
-        public  Uri GetPublicUri()
+        public Uri GetPublicUri()
         {
             if (this.AwsUri == null && this.AzureUrl == null)
             {
@@ -23,9 +23,9 @@ namespace FileService.Domain.Entity
             }
             return this.AwsUri ?? this.AzureUrl;
         }
-        public static FileUpload Create(string fileName, Uri? awsUri, Uri? azureUri,long fileSizeInByte,long createUserID,string fileSha256Hash)
+        public static FileUpload Create(string fileName, Uri? awsUri, Uri? azureUri, long fileSizeInByte, long createUserID, string fileSha256Hash)
         {
-            if (awsUri==null&&azureUri==null)
+            if (awsUri == null && azureUri == null)
             {
                 throw new Exception("Must contain at least one uri");
             }
